@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники{% endblock %}
+{% block page_id %}employees{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Сотрудники</h1>
+    <p>Роль, подразделение и район — это атрибуты сотрудника. Политики сравнивают их с атрибутами заявки и определяют доступ.</p>
+  </div>
+</div>
+
+<div class="alert alert--info">
+  <strong>Сценарий для проверки.</strong>
+  Иван Петров — исполнитель Дорожной службы в Центральном районе. Смените ему подразделение на «Служба освещения» и сохраните. Войдя как Петров, он увидит заявки по освещению в Центральном районе вместо дорожных. Верните прежнее значение — доступ вернётся. Перезапуск и правка кода не нужны.
+</div>
+
+<section class="panel" aria-labelledby="employees-title">
+  <div class="panel__header">
+    <h2 id="employees-title">Список сотрудников</h2>
+    <span class="counter" id="employees-count"></span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Сотрудник</th>
+          <th scope="col">Роль</th>
+          <th scope="col">Подразделение</th>
+          <th scope="col">Район</th>
+          <th scope="col" class="align-right">Действия</th>
+        </tr>
+      </thead>
+      <tbody id="employees-body">
+        <tr><td colspan="5" class="table-message">Загрузка сотрудников…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="alert alert--error panel-alert" id="employees-error" hidden>
+    <span id="employees-error-text">Не удалось загрузить список.</span>
+    <button class="btn btn--secondary btn--small" id="employees-retry" type="button">Повторить</button>
+  </div>
+</section>
+
+<div class="modal-overlay" id="employee-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="employee-modal-title" tabindex="-1">
+    <div class="modal__head">
+      <h2 id="employee-modal-title">Изменить атрибуты сотрудника</h2>
+      <button class="close-button" type="button" data-close-modal="employee-modal" aria-label="Закрыть окно">×</button>
+    </div>
+    <form id="employee-form" novalidate>
+      <div class="modal__body">
+        <p class="modal-person"><strong id="employee-name"></strong> <span id="employee-login"></span></p>
+        <div class="form">
+          <label class="field">
+            <span class="field-label">Роль</span>
+            <select class="input select" id="employee-role" name="role_id" required></select>
+          </label>
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label">Подразделение</span>
+              <select class="input select" id="employee-department" name="department_id"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">Район</span>
+              <select class="input select" id="employee-district" name="district_id"></select>
+            </label>
+          </div>
+        </div>
+        <p class="form-hint">Значение «Не назначено» означает, что атрибут отсутствует. Права пересчитываются при следующем же запросе сотрудника.</p>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--secondary" type="button" data-close-modal="employee-modal">Отмена</button>
+        <button class="btn btn--primary" type="submit" id="employee-save">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/employees.js') }}"></script>
+{% endblock %}

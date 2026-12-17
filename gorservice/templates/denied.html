@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Доступ ограничен{% endblock %}
+{% block page_id %}denied{% endblock %}
+
+{% block content %}
+<section class="denied-card">
+  <h1>Действие недоступно</h1>
+  <p>Для действия <code>{{ action }}</code> с вашими текущими атрибутами нет разрешающей политики. Если администратор изменит вашу роль, подразделение, район или правила доступа, права пересчитаются автоматически.</p>
+  <div class="denied-actions">
+    <a class="btn btn--primary" href="{{ url_for('web.index') }}">На доступную страницу</a>
+    <a class="btn btn--secondary" href="{{ url_for('web.requests_page') }}">К заявкам</a>
+  </div>
+</section>
+{% endblock %}

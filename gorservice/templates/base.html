@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f4">
+  <title>{% block title %}ГородСервис{% endblock %} — ГородСервис</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app-body" data-page="{% block page_id %}{% endblock %}">
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+
+  <header class="topbar">
+    <div class="topbar__inner container">
+      <a class="brand" href="{{ url_for('web.index') }}" aria-label="ГородСервис — на главную">
+        <span class="brand__mark" aria-hidden="true">ГС</span>
+        <span class="brand__name">ГородСервис <small>ABAC</small></span>
+      </a>
+
+      {% if current_user %}
+      <nav class="main-nav" aria-label="Основная навигация">
+        {% if has_visible_requests or request.endpoint == 'web.requests_page' %}
+        <a href="{{ url_for('web.requests_page') }}"{% if request.endpoint == 'web.requests_page' %} class="is-active" aria-current="page"{% endif %}>Заявки</a>
+        {% endif %}
+        {% if can_access('admin.users.manage') %}
+        <a href="{{ url_for('web.employees_page') }}"{% if request.endpoint == 'web.employees_page' %} class="is-active" aria-current="page"{% endif %}>Сотрудники</a>
+        {% endif %}
+        {% if can_access('admin.policies.manage') %}
+        <a href="{{ url_for('web.policies_page') }}"{% if request.endpoint == 'web.policies_page' %} class="is-active" aria-current="page"{% endif %}>Политики</a>
+        {% endif %}
+      </nav>
+
+      <div class="topbar__user">
+        <div class="topbar__who">
+          <strong>{{ current_user.full_name }}</strong>
+          <span id="topbar-role">{{ current_user.role_name }}</span>
+        </div>
+        <form method="post" action="{{ url_for('web.logout') }}">
+          <button class="link-button" type="submit">Выйти</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container page" id="main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="toast-root" id="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

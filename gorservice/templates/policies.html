@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Политики доступа{% endblock %}
+{% block page_id %}policies{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Политики доступа</h1>
+    <p>Каждое правило хранится в базе данных и состоит из действия, эффекта и условий. Изменения применяются сразу.</p>
+  </div>
+  <button class="btn btn--primary" id="add-policy" type="button">+ Добавить политику</button>
+</div>
+
+<div class="alert alert--info">
+  <strong>Как работают правила.</strong>
+  Условия внутри одного правила объединяются через «И». Запрет (<code>deny</code>) сильнее разрешения (<code>allow</code>). Если ни одно правило не разрешает действие, доступ закрыт по умолчанию. Отсутствие условия означает «любое значение».
+</div>
+
+<div class="policy-toolbar">
+  <span id="policy-summary"></span>
+  <span class="muted">Можно отключить правило, изменить его, удалить или создать новое.</span>
+</div>
+
+<div class="alert alert--error panel-alert" id="policies-error" hidden>
+  <span id="policies-error-text">Не удалось загрузить политики.</span>
+  <button class="btn btn--secondary btn--small" id="policies-retry" type="button">Повторить</button>
+</div>
+
+<section class="policy-list" id="policies-list" aria-label="Правила доступа">
+  <p class="loading-text">Загрузка политик…</p>
+</section>
+
+<div class="empty" id="policies-empty" hidden>
+  <h2>Политик пока нет</h2>
+  <p>Без разрешающих правил доступ к действиям закрыт по умолчанию. Создайте первую политику.</p>
+  <button class="btn btn--primary" id="empty-add-policy" type="button">+ Добавить политику</button>
+</div>
+
+<div class="modal-overlay" id="policy-modal" hidden>
+  <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="policy-modal-title" tabindex="-1">
+    <div class="modal__head">
+      <h2 id="policy-modal-title">Новая политика</h2>
+      <button class="close-button" type="button" data-close-modal="policy-modal" aria-label="Закрыть окно">×</button>
+    </div>
+    <form id="policy-form" novalidate>
+      <input type="hidden" id="policy-id" value="">
+      <div class="modal__body">
+        <div class="alert alert--error" id="policy-form-error" role="alert" hidden></div>
+
+        <div class="form">
+          <label class="field">
+            <span class="field-label">Название правила</span>
+            <input class="input" type="text" id="policy-title" maxlength="160" placeholder="Например, Проверяющий видит выполненные заявки" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Описание <small>необязательно</small></span>
+            <textarea class="input textarea" id="policy-description" rows="2" maxlength="2000" placeholder="Что разрешает или запрещает правило"></textarea>
+          </label>
+          <div class="form-grid">
+            <label class="field">
+              <span class="field-label">Действие</span>
+              <select class="input select" id="policy-action" required></select>
+            </label>
+            <label class="field">
+              <span class="field-label">Эффект</span>
+              <select class="input select" id="policy-effect">
+                <option value="allow">Разрешить (allow)</option>
+                <option value="deny">Запретить (deny)</option>
+              </select>
+            </label>
+          </div>
+          <label class="checkbox-line">
+            <input type="checkbox" id="policy-enabled" checked>
+            <span>Политика включена</span>
+          </label>
+        </div>
+
+        <fieldset class="form-section">
+          <legend>Субъект — к кому применяется правило</legend>
+          <p class="section-hint">Можно не ограничивать роль или выбрать конкретную.</p>
+          <label class="field">
+            <span class="field-label">Роль сотрудника</span>
+            <select class="input select" id="policy-subject-role"></select>
+          </label>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Объект — к каким заявкам применяется правило</legend>
+          <p class="section-hint">Условия ниже объединяются через «И». «Любое значение» означает, что атрибут не проверяется.</p>
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field">
+                <span class="field-label">Подразделение заявки</span>
+                <select class="input select" id="policy-resource-department-mode">
+                  <option value="any">Любое значение</option>
+                  <option value="own">Совпадает с подразделением сотрудника</option>
+                  <option value="fixed">Равно конкретному подразделению</option>
+                </select>
+              </label>
+              <label class="field" id="policy-resource-department-fixed-wrap" hidden>
+                <span class="field-label">Конкретное подразделение</span>
+                <select class="input select" id="policy-resource-department-fixed"></select>
+              </label>
+            </div>
+            <div class="field-group">
+              <label class="field">
+                <span class="field-label">Район заявки</span>
+                <select class="input select" id="policy-resource-district-mode">
+                  <option value="any">Любое значение</option>
+                  <option value="own">Совпадает с районом сотрудника</option>
+                  <option value="fixed">Равно конкретному району</option>
+                </select>
+              </label>
+              <label class="field" id="policy-resource-district-fixed-wrap" hidden>
+                <span class="field-label">Конкретный район</span>
+                <select class="input select" id="policy-resource-district-fixed"></select>
+              </label>
+            </div>
+          </div>
+          <label class="field field--narrow">
+            <span class="field-label">Статус заявки</span>
+            <select class="input select" id="policy-status-mode">
+              <option value="any">Любой статус</option>
+              <option value="selected">Только выбранные статусы</option>
+            </select>
+          </label>
+          <div class="status-checkboxes" id="policy-statuses-wrap" hidden>
+            <span class="field-label">Отметьте нужные статусы</span>
+            <div class="status-checkboxes__row" id="policy-statuses"></div>
+          </div>
+        </fieldset>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--secondary" type="button" data-close-modal="policy-modal">Отмена</button>
+        <button class="btn btn--primary" type="submit" id="policy-save">Сохранить политику</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/policies.js') }}"></script>
+{% endblock %}

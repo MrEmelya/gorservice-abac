@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Заявки{% endblock %}
+{% block page_id %}requests{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 id="requests-title">Заявки</h1>
+    <p>Показаны только те заявки, которые политики разрешают вашей роли с текущими атрибутами.</p>
+  </div>
+  <button class="btn btn--secondary" id="refresh-requests" type="button">Обновить</button>
+</div>
+
+<div class="context-line" aria-label="Ваши атрибуты доступа">
+  <strong>Ваши атрибуты:</strong>
+  <span>роль — <span id="context-role">{{ current_user.role_name }}</span></span>
+  <span>подразделение — <span id="context-department">{{ current_user.department_name or 'не назначено' }}</span></span>
+  <span>район — <span id="context-district">{{ current_user.district_name or 'не назначен' }}</span></span>
+</div>
+
+<section class="panel" aria-labelledby="requests-title">
+  <div class="panel__toolbar">
+    <label class="field field--inline">
+      <span class="field-label">Поиск</span>
+      <input class="input" type="search" id="search-input" placeholder="Номер, название или адрес" autocomplete="off">
+    </label>
+    <label class="field field--inline">
+      <span class="field-label">Статус</span>
+      <select class="input select" id="status-filter">
+        <option value="all">Все статусы</option>
+      </select>
+    </label>
+    <span class="request-summary" id="request-summary" role="status"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table" aria-labelledby="requests-title">
+      <thead>
+        <tr>
+          <th scope="col">Заявка</th>
+          <th scope="col">Вид работ</th>
+          <th scope="col">Район</th>
+          <th scope="col">Статус</th>
+          <th scope="col" class="align-right">Действия</th>
+        </tr>
+      </thead>
+      <tbody id="requests-body">
+        <tr><td colspan="5" class="table-message">Загрузка заявок…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty" id="requests-empty" hidden>
+    <h2 id="empty-title">Доступных заявок нет</h2>
+    <p id="empty-text">Ни одна политика не разрешает просмотр заявок для ваших текущих атрибутов.</p>
+    <button class="btn btn--secondary" id="reset-filters" type="button" hidden>Сбросить поиск и фильтр</button>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/requests.js') }}"></script>
+{% endblock %}

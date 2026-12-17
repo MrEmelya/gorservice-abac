@@ -1,0 +1,21 @@
+# Виртуальное окружение и кеши Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Локальная база данных и секреты не попадают в репозиторий
+instance/*
+!instance/.gitkeep
+.env
+.env.*
+
+# IDE и ОС
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
